@@ -1,0 +1,14 @@
+C:\EmployeeApp\bin\Debug\net8.0-windows\EmployeeApp.exe
+C:\EmployeeApp\bin\Debug\net8.0-windows\EmployeeApp.deps.json
+C:\EmployeeApp\bin\Debug\net8.0-windows\EmployeeApp.runtimeconfig.json
+C:\EmployeeApp\bin\Debug\net8.0-windows\EmployeeApp.dll
+C:\EmployeeApp\bin\Debug\net8.0-windows\EmployeeApp.pdb
+C:\EmployeeApp\obj\Debug\net8.0-windows\EmployeeApp.GeneratedMSBuildEditorConfig.editorconfig
+C:\EmployeeApp\obj\Debug\net8.0-windows\EmployeeApp.AssemblyInfoInputs.cache
+C:\EmployeeApp\obj\Debug\net8.0-windows\EmployeeApp.AssemblyInfo.cs
+C:\EmployeeApp\obj\Debug\net8.0-windows\EmployeeApp.csproj.CoreCompileInputs.cache
+C:\EmployeeApp\obj\Debug\net8.0-windows\EmployeeApp.dll
+C:\EmployeeApp\obj\Debug\net8.0-windows\refint\EmployeeApp.dll
+C:\EmployeeApp\obj\Debug\net8.0-windows\EmployeeApp.pdb
+C:\EmployeeApp\obj\Debug\net8.0-windows\EmployeeApp.genruntimeconfig.cache
+C:\EmployeeApp\obj\Debug\net8.0-windows\ref\EmployeeApp.dll
