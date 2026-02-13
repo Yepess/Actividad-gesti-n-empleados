@@ -12,3 +12,4 @@ C:\EmployeeApp\obj\Debug\net8.0-windows\refint\EmployeeApp.dll
 C:\EmployeeApp\obj\Debug\net8.0-windows\EmployeeApp.pdb
 C:\EmployeeApp\obj\Debug\net8.0-windows\EmployeeApp.genruntimeconfig.cache
 C:\EmployeeApp\obj\Debug\net8.0-windows\ref\EmployeeApp.dll
+C:\EmployeeApp\obj\Debug\net8.0-windows\EmployeeApp.sourcelink.json

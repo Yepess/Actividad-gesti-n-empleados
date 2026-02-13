@@ -152,10 +152,12 @@ namespace EmployeeApp
             heading.Size     = new Size(600, 45);
             panelRegister.Controls.Add(heading);
 
-            Panel card    = MakeCard(500, 395);
+            // Taller card to fit inline error labels
+            Panel card    = MakeCard(560, 560);
             card.Location = new Point(0, 55);
             panelRegister.Controls.Add(card);
 
+            // Input fields
             TextBox txtFirstName = MakeInput();
             TextBox txtLastName  = MakeInput();
             TextBox txtPosition  = MakeInput();
@@ -166,11 +168,82 @@ namespace EmployeeApp
             dtpStart.Width  = 340;
             dtpStart.Font   = new Font("Segoe UI", 10f);
 
+            // One small error label per field - shown in red below each input
+            Label errFirstName = MakeInlineError();
+            Label errLastName  = MakeInlineError();
+            Label errPosition  = MakeInlineError();
+            Label errSalary    = MakeInlineError();
+
+            // Final success/error label at the bottom
             Label  lblResult = MakeResultLabel();
             Button btnSave   = MakeButton("Save Employee", colorSuccess);
 
+            // Live validation as user types - clears error when field changes
+            txtFirstName.TextChanged += (s, e) => { errFirstName.Text = ""; ResetInputBorder(txtFirstName); };
+            txtLastName.TextChanged  += (s, e) => { errLastName.Text  = ""; ResetInputBorder(txtLastName);  };
+            txtPosition.TextChanged  += (s, e) => { errPosition.Text  = ""; ResetInputBorder(txtPosition);  };
+            txtSalary.TextChanged    += (s, e) => { errSalary.Text    = ""; ResetInputBorder(txtSalary);    };
+
             btnSave.Click += (s, e) =>
             {
+                // Clear all inline errors first
+                errFirstName.Text = "";
+                errLastName.Text  = "";
+                errPosition.Text  = "";
+                errSalary.Text    = "";
+                lblResult.Text    = "";
+                ResetInputBorder(txtFirstName);
+                ResetInputBorder(txtLastName);
+                ResetInputBorder(txtPosition);
+                ResetInputBorder(txtSalary);
+
+                // Validate each field and show error right below the field
+                bool hasError = false;
+
+                // First name
+                string firstNameError = ValidateFirstName(txtFirstName.Text);
+                if (firstNameError != string.Empty)
+                {
+                    SetInlineError(errFirstName, firstNameError);
+                    MarkInputError(txtFirstName);
+                    hasError = true;
+                }
+
+                // Last name
+                string lastNameError = ValidateLastName(txtLastName.Text);
+                if (lastNameError != string.Empty)
+                {
+                    SetInlineError(errLastName, lastNameError);
+                    MarkInputError(txtLastName);
+                    hasError = true;
+                }
+
+                // Position
+                string positionError = ValidatePosition(txtPosition.Text);
+                if (positionError != string.Empty)
+                {
+                    SetInlineError(errPosition, positionError);
+                    MarkInputError(txtPosition);
+                    hasError = true;
+                }
+
+                // Salary
+                string salaryError = ValidateSalary(txtSalary.Text);
+                if (salaryError != string.Empty)
+                {
+                    SetInlineError(errSalary, salaryError);
+                    MarkInputError(txtSalary);
+                    hasError = true;
+                }
+
+                // If any field has error, stop here
+                if (hasError)
+                {
+                    ShowError(lblResult, "Please fix the errors above before saving.");
+                    return;
+                }
+
+                // All fields are valid - send to service
                 string error = service.RegisterEmployee(
                     txtFirstName.Text, txtLastName.Text,
                     txtPosition.Text,  txtSalary.Text,
@@ -188,12 +261,13 @@ namespace EmployeeApp
                 }
             };
 
+            // Place fields with their inline error labels
             int y = 20;
-            PlaceRow(card, "First Name *", txtFirstName, ref y);
-            PlaceRow(card, "Last Name *",  txtLastName,  ref y);
-            PlaceRow(card, "Position *",   txtPosition,  ref y);
-            PlaceRow(card, "Salary *",     txtSalary,    ref y);
-            PlaceRow(card, "Start Date *", dtpStart,     ref y);
+            PlaceRowWithError(card, "First Name *", txtFirstName, errFirstName, ref y);
+            PlaceRowWithError(card, "Last Name *",  txtLastName,  errLastName,  ref y);
+            PlaceRowWithError(card, "Position *",   txtPosition,  errPosition,  ref y);
+            PlaceRowWithError(card, "Salary *",     txtSalary,    errSalary,    ref y);
+            PlaceRow(card, "Start Date *", dtpStart, ref y);
 
             y += 10;
             btnSave.Location   = new Point(20, y);
@@ -529,6 +603,125 @@ namespace EmployeeApp
         {
             lbl.ForeColor = colorSuccess;
             lbl.Text      = "  " + message;
+        }
+
+        // Place a field with its inline error label below it
+        private void PlaceRowWithError(Panel card, string labelText, Control input, Label errorLabel, ref int y)
+        {
+            Label lbl     = new Label();
+            lbl.Text      = labelText;
+            lbl.Font      = new Font("Segoe UI", 9f, FontStyle.Bold);
+            lbl.ForeColor = Color.FromArgb(71, 85, 105);
+            lbl.Location  = new Point(20, y);
+            lbl.AutoSize  = true;
+            card.Controls.Add(lbl);
+
+            y              += 22;
+            input.Location  = new Point(20, y);
+            card.Controls.Add(input);
+
+            y                   += input.Height + 2;
+            errorLabel.Location  = new Point(20, y);
+            card.Controls.Add(errorLabel);
+
+            y += 20;
+        }
+
+        // Small red label shown right below a field
+        private Label MakeInlineError()
+        {
+            Label lbl     = new Label();
+            lbl.AutoSize  = true;
+            lbl.Font      = new Font("Segoe UI", 8.5f);
+            lbl.ForeColor = colorDanger;
+            lbl.Text      = string.Empty;
+            return lbl;
+        }
+
+        // Marks an input with a red border to signal error
+        private void MarkInputError(TextBox txt)
+        {
+            txt.BackColor = Color.FromArgb(254, 242, 242);
+        }
+
+        // Resets input to normal background
+        private void ResetInputBorder(TextBox txt)
+        {
+            txt.BackColor = Color.FromArgb(248, 250, 252);
+        }
+
+        // Shows an inline error message below a specific field
+        private void SetInlineError(Label lbl, string message)
+        {
+            lbl.Text = "  " + message;
+        }
+
+        // --- Field validation methods (used in btnSave.Click) ---
+
+        private string ValidateFirstName(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return "First name is required.";
+            if (value.Trim().Length < 2)
+                return "Too short. At least 2 characters.";
+            if (value.Trim().Length > 50)
+                return "Too long. Maximum 50 characters.";
+            for (int i = 0; i < value.Length; i++)
+                if (char.IsDigit(value[i]))
+                    return "Cannot contain numbers.";
+            for (int i = 0; i < value.Length; i++)
+                if (!char.IsLetter(value[i]) && value[i] != ' ')
+                    return "Only letters and spaces allowed.";
+            return string.Empty;
+        }
+
+        private string ValidateLastName(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return "Last name is required.";
+            if (value.Trim().Length < 2)
+                return "Too short. At least 2 characters.";
+            if (value.Trim().Length > 50)
+                return "Too long. Maximum 50 characters.";
+            for (int i = 0; i < value.Length; i++)
+                if (char.IsDigit(value[i]))
+                    return "Cannot contain numbers.";
+            for (int i = 0; i < value.Length; i++)
+                if (!char.IsLetter(value[i]) && value[i] != ' ')
+                    return "Only letters and spaces allowed.";
+            return string.Empty;
+        }
+
+        private string ValidatePosition(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return "Position is required.";
+            if (value.Trim().Length < 2)
+                return "Too short. At least 2 characters.";
+            if (value.Trim().Length > 100)
+                return "Too long. Maximum 100 characters.";
+            if (char.IsDigit(value.Trim()[0]))
+                return "Cannot start with a number.";
+            return string.Empty;
+        }
+
+        private string ValidateSalary(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return "Salary is required.";
+            for (int i = 0; i < value.Length; i++)
+                if (char.IsLetter(value[i]))
+                    return "Cannot contain letters. Example: 3500.50";
+            if (!decimal.TryParse(value, out decimal salary))
+                return "Not a valid number. Example: 3500.50";
+            if (salary <= 0)
+                return "Must be greater than zero.";
+            if (salary > 999999)
+                return "Cannot exceed 999,999.";
+            string[] parts = value.Split('.');
+            if (parts.Length == 2 && parts[1].Length > 2)
+                return "Maximum 2 decimal places. Example: 3500.50";
+            return string.Empty;
         }
     }
 }
